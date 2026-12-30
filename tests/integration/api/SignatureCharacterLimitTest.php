@@ -71,7 +71,20 @@ class SignatureCharacterLimitTest extends TestCase
         $response = $this->patchSignature(str_repeat('a', 11));
 
         $this->assertEquals(422, $response->getStatusCode());
+        $this->assertStringContainsString('You can use up to 10 characters.', $response->getBody()->getContents());
 
         $this->assertNull(User::find(5)->signature);
+    }
+
+    #[Test]
+    public function limits_are_available_to_the_forum_frontend()
+    {
+        $this->setting('signature.maximum_char_limit', 10);
+
+        $response = $this->send($this->request('GET', '/api'));
+        $attributes = json_decode($response->getBody()->getContents(), true)['data']['attributes'];
+
+        $this->assertSame(10, $attributes['signatureMaxLength']);
+        $this->assertSame(2, $attributes['signatureMaxImages']);
     }
 }

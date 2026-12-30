@@ -38,6 +38,8 @@ return [
         ->listen(Disabled::class, Listener\FlushFormatterCache::class),
 
     (new Extend\Settings())
+        ->serializeToForum('signatureMaxLength', 'signature.maximum_char_limit', 'intval')
+        ->serializeToForum('signatureMaxImages', 'signature.maximum_image_count', 'intval')
         ->default('signature.maximum_char_limit', 500)
         ->default('signature.maximum_image_count', 2)
         ->default('signature.allow_remote_images', true)
