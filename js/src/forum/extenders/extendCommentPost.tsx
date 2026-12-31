@@ -16,7 +16,7 @@ export default function extendCommentPost() {
   extend(CommentPost.prototype, 'content', function (content) {
     const post = this.attrs.post;
 
-    if (!shouldRenderSignatureOnPost(post, this.revealContent)) {
+    if (!shouldRenderSignatureOnPost(post, this.revealContent, this.signatureState.editing)) {
       return;
     }
 
