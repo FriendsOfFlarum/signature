@@ -80,11 +80,12 @@ class SignatureCharacterLimitTest extends TestCase
     public function limits_are_available_to_the_forum_frontend()
     {
         $this->setting('signature.maximum_char_limit', 10);
+        $this->setting('signature.maximum_image_count', 1);
 
         $response = $this->send($this->request('GET', '/api'));
         $attributes = json_decode($response->getBody()->getContents(), true)['data']['attributes'];
 
         $this->assertSame(10, $attributes['signatureMaxLength']);
-        $this->assertSame(2, $attributes['signatureMaxImages']);
+        $this->assertSame(1, $attributes['signatureMaxImages']);
     }
 }

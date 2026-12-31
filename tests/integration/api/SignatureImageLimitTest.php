@@ -71,6 +71,7 @@ class SignatureImageLimitTest extends TestCase
         $response = $this->patchSignature('![one](https://example.com/1.png) ![two](https://example.com/2.png) ![three](https://example.com/3.png)');
 
         $this->assertEquals(422, $response->getStatusCode());
+        $this->assertStringContainsString('You can use up to 2 images.', $response->getBody()->getContents());
 
         $this->assertNull(User::find(5)->signature);
     }
