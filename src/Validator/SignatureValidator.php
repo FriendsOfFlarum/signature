@@ -49,7 +49,8 @@ class SignatureValidator extends AbstractValidator
     protected function getMessages(): array
     {
         return [
-            'signature.signature_images'        => $this->translator->trans('fof-signature.forum.errors.max_image_count_exceed'),
+            'signature.max'                     => $this->translator->trans('fof-signature.forum.errors.max_char_limit_exceed', ['max' => (int) $this->settings->get('signature.maximum_char_limit')]),
+            'signature.signature_images'        => $this->translator->trans('fof-signature.forum.errors.max_image_count_exceed', ['max' => (int) $this->settings->get('signature.maximum_image_count')]),
             'signature.signature_remote_images' => $this->translator->trans('fof-signature.forum.errors.remote_images_not_allowed'),
         ];
     }

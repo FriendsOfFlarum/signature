@@ -37,6 +37,11 @@ describe('shouldRenderSignatureOnPost', () => {
     expect(shouldRenderSignatureOnPost(fakePost({ signature: '' }), false)).toBe(false);
   });
 
+  it('keeps an emptied signature in place while it is edited, except on a hidden post', () => {
+    expect(shouldRenderSignatureOnPost(fakePost({ signature: '' }), false, true)).toBe(true);
+    expect(shouldRenderSignatureOnPost(fakePost({ signature: '', hidden: true }), false, true)).toBe(false);
+  });
+
   it('hides the signature when the post has no author', () => {
     expect(shouldRenderSignatureOnPost(fakePost({ noUser: true }), false)).toBe(false);
   });

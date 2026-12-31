@@ -3,35 +3,38 @@ fof-signature:
         buttons:
             signature: Signature
             save: Save Signature
+            cancel: Cancel
             edit: Edit Signature
         errors:
-             max_char_limit_exceed: Maximum character limit exceeded.
-             max_image_count_exceed: Maximum image count exceeded.
+             max_char_limit_exceed: "The signature is too long. You can use up to {max, plural, one {# character} other {# characters}}."
+             max_image_count_exceed: "The signature has too many images. {max, plural, =0 {Images are not allowed} one {You can use # image} other {You can use up to # images}}."
              remote_images_not_allowed: Remote images are not allowed in signatures.
-             save_failed: Something went wrong while saving your signature.
         editor:
-            placeholder: Edit your signature here
+            placeholder: Write your signature here
+            limits: "{count} of {max} characters, {images, plural, =0 {no images} one {# image at most} other {# images at most}}"
+            saved: The signature was saved.
         settings:
             heading: Signature
         profile:
             click: Click to write your signature
+            empty: This user has no signature.
     admin:
         permissions:
             edit_signature_others: Edit other users' signatures
             allow_signature: Can have a signature
         settings:
             maximum_image_count:
-                description : Maximum inserted images.
-                help: When the user exceeds the maximum image count in their signature, they will be prevented from saving until the image count is accordingly.
+                description : Maximum number of images
+                help: When the user exceeds the maximum image count in their signature, they cannot save it until they remove some images.
             maximum_char_limit:
-                description : Maximum character limit of signature.
-                help: When the user exceeds the maximum character limit in their signature, they will be prevented from saving until the character count is accordingly.
+                description : Maximum number of characters
+                help: When the user exceeds the maximum character limit in their signature, they cannot save it until they shorten it.
             allow_remote_images:
-                description : Allow remote images.
+                description : Allow remote images
                 help: When disabled, users cannot use images hosted on other websites in their signature. This prevents off-site images from tracking the IP address of everyone who views the signature.
             allowed_image_hosts:
-                description : Allowed image hosts.
+                description : Allowed image hosts
                 help: When remote images are disabled, images from these hosts are still permitted (in addition to your own forum). Enter one host per line, e.g. your CDN such as cdn.example.com.
             allow_inline_editing:
-                description : Inline editing of signature.
+                description : Edit signatures under posts
                 help: When enabled, users can edit their signature while viewing a post.

@@ -29,13 +29,14 @@ export default class SignaturePage extends UserPage {
   controlItems(): ItemList<Mithril.Children> {
     const items = new ItemList<Mithril.Children>();
 
-    this.user?.canEditSignature() &&
+    if (this.user?.canEditSignature() && !this.signatureState.editing) {
       items.add(
         'edit',
         <Button className="Button" icon="fas fa-edit" onclick={() => this.onEdit()}>
           {app.translator.trans('fof-signature.forum.buttons.edit')}
         </Button>
       );
+    }
 
     return items;
   }
