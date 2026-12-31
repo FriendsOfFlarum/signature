@@ -4,6 +4,7 @@ import app from 'flarum/forum/app';
 import Button from 'flarum/common/components/Button';
 import classList from 'flarum/common/utils/classList';
 import extractText from 'flarum/common/utils/extractText';
+import generateElementId from 'flarum/common/utils/generateElementId';
 import Stream from 'flarum/common/utils/Stream';
 import SignatureState from '../states/SignatureState';
 import SignatureEditor from './SignatureEditor';
@@ -19,24 +20,19 @@ export default class Signature extends Component<SignatureAttrs> {
   signatureState!: SignatureState;
   user!: User;
   loading: boolean = false;
+  limitsId = generateElementId();
 
   oninit(vnode: Mithril.Vnode<SignatureAttrs, this>) {
     super.oninit(vnode);
     this.user = vnode.attrs.user;
     this.signatureState = this.attrs.state || new SignatureState();
-    this.signatureState.setContent(Stream(this.user.signature() || ''));
+    this.resetContent();
   }
 
   view() {
-    return <div className={classList('Signature', { editing: this.signatureState.editing })}>{this.content()}</div>;
-  }
+    const { editing } = this.signatureState;
 
-  content() {
-    if (this.signatureState.editing) {
-      return this.renderEditor();
-    }
-
-    return this.renderSignature();
+    return <div className={classList('Signature', { editing })}>{editing ? this.renderEditor() : this.renderSignature()}</div>;
   }
 
   renderEditor() {
@@ -46,7 +42,7 @@ export default class Signature extends Component<SignatureAttrs> {
 
     return (
       <>
-        <div className="SignatureEditor">
+        <div className="SignatureEditor" inert={this.loading}>
           <SignatureEditor
             value={this.signatureState.content()}
             onchange={this.onchange.bind(this)}
@@ -54,6 +50,7 @@ export default class Signature extends Component<SignatureAttrs> {
             composer={this.signatureState}
             disabled={this.loading}
             isDirty={this.isDirty.bind(this)}
+            limitsId={this.limitsId}
             onsubmit={this.save.bind(this)}
           />
         </div>
@@ -79,26 +76,22 @@ export default class Signature extends Component<SignatureAttrs> {
     const images = app.forum.attribute<number>('signatureMaxImages');
 
     return (
-      <div id="signature-limits" className={classList('SignatureEditor-limits', { 'SignatureEditor-limits--exceeded': count > max })}>
+      <div id={this.limitsId} className={classList('SignatureEditor-limits', { 'SignatureEditor-limits--exceeded': count > max })}>
         {app.translator.trans('fof-signature.forum.editor.limits', { count, max, images })}
       </div>
     );
   }
 
   renderSignature() {
-    if (this.user.signature()) {
-      return (
-        <div className="Signature-content" onclick={this.edit.bind(this)}>
-          {m.trust(this.user.signatureHtml())}
-        </div>
-      );
-    }
-
     const isOwn = this.user === app.session.user;
 
     return (
       <div className="Signature-content" onclick={this.edit.bind(this)}>
-        <p>{app.translator.trans(`fof-signature.forum.profile.${isOwn && this.canEdit() ? 'click' : 'empty'}`)}</p>
+        {this.user.signature() ? (
+          m.trust(this.user.signatureHtml())
+        ) : (
+          <p>{app.translator.trans(`fof-signature.forum.profile.${isOwn && this.canEdit() ? 'click' : 'empty'}`)}</p>
+        )}
       </div>
     );
   }
@@ -108,7 +101,12 @@ export default class Signature extends Component<SignatureAttrs> {
   }
 
   isDirty() {
-    return this.signatureState.content() !== (this.user.signature() || '');
+    // Saving sets the new signature on the user before the server has accepted it.
+    return this.loading || this.signatureState.content() !== (this.user.signature() || '');
+  }
+
+  resetContent() {
+    this.signatureState.setContent(Stream(this.user.signature() || ''));
   }
 
   onchange(value: string) {
@@ -121,6 +119,7 @@ export default class Signature extends Component<SignatureAttrs> {
       return;
     }
 
+    this.resetContent();
     this.signatureState.toggleEditing();
   }
 
@@ -129,12 +128,12 @@ export default class Signature extends Component<SignatureAttrs> {
       return;
     }
 
-    this.signatureState.setContent(Stream(this.user.signature() || ''));
+    this.resetContent();
     this.signatureState.toggleEditing();
   }
 
   save() {
-    if (this.loading) {
+    if (this.loading || !this.signatureState.editor) {
       return;
     }
 
@@ -144,6 +143,7 @@ export default class Signature extends Component<SignatureAttrs> {
   }
 
   onsaved() {
+    this.resetContent();
     this.signatureState.toggleEditing();
     app.alerts.show({ type: 'success' }, app.translator.trans('fof-signature.forum.editor.saved'));
     this.loaded();

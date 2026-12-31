@@ -6,6 +6,7 @@ import type Mithril from 'mithril';
 
 interface SignatureEditorAttrs extends ComponentAttrs {
   isDirty: () => boolean;
+  limitsId: string;
 }
 
 export default class SignatureEditor extends TextEditor {
@@ -32,7 +33,10 @@ export default class SignatureEditor extends TextEditor {
     super.onbuild();
 
     this.$('.TextEditor-editor')
-      .attr({ 'aria-label': extractText(app.translator.trans('fof-signature.forum.settings.heading')), 'aria-describedby': 'signature-limits' })
+      .attr({
+        'aria-label': extractText(app.translator.trans('fof-signature.forum.settings.heading')),
+        'aria-describedby': (this.attrs as SignatureEditorAttrs).limitsId,
+      })
       .trigger('focus');
   }
 
