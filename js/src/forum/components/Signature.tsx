@@ -48,7 +48,6 @@ export default class Signature extends Component<SignatureAttrs> {
             onchange={this.onchange.bind(this)}
             placeholder={extractText(app.translator.trans('fof-signature.forum.editor.placeholder'))}
             composer={this.signatureState}
-            disabled={this.loading}
             isDirty={this.isDirty.bind(this)}
             limitsId={this.limitsId}
             onsubmit={this.save.bind(this)}
@@ -133,7 +132,7 @@ export default class Signature extends Component<SignatureAttrs> {
   }
 
   save() {
-    if (this.loading || !this.signatureState.editor) {
+    if (this.loading) {
       return;
     }
 
